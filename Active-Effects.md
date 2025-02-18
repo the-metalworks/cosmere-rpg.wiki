@@ -30,7 +30,7 @@ Below is a list of commonly used keys for quick reference, in no particular orde
   * Presence: `system.attributes.pre.bonus`
 * Derived: 
   * Senses: `system.senses.range.bonus`
-  * Movement: `system.movement.walk.bonus` (_note: walk can currently be substituted for swim and fly, modules may add more types_)
+  * Movement: `system.movement.walk.rate.bonus` (_note: walk can currently be substituted for swim and fly, modules may add more types_)
   * Carry Limit: `system.encumbrance.carry.bonus`
   * Lift Limit: `system.encumbrance.lift.bonus`
 
