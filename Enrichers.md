@@ -113,10 +113,11 @@ The critical failure message is as such: `[ENRICHER ERROR - <specific error stri
 
 Currently the interactable enrichers are triggering their actions through the foundry Hooks system. This means that we avoid registering extra event handlers in the code, which is neat, but most importantly it means any one can extend these actions as they see fit through macros or modules.
 * The name format is `trigger{type}Enricher` where type is currently "Test" or "Damage" respectively.
-* The data coming in will be in the format of `(actorId, source, data: {key: value})`. All of which are strings (as they are coming out of the HTML)
+* The data coming in will be in the format of `(actorId, source, data: {key: value})`.
   * `actorId` will be the uuid of the actor relevant to the roll
   * `source` will be the uuid of the Foundry Document that generated the enricher
   * `data` will be dependent on the type of enricher being called. - further details to be added here.
+* All of the args are strings (as they are coming out of the HTML), so the consumer will first have to process these into the relevant Javascript objects before actioning anything.
 
 In future it may be an idea to also manage the generation of the enricher elements themselves through Hooks too, which could open up a whole world of possibilities for 3rd party modules. Watch this space...
 
