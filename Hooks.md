@@ -36,7 +36,7 @@ Arguments:
 - `damage`
   - `calculated`: the calculated damage total. Modifying this value will modify the damage that will be dealt to the actor.
 
-### postApplyDamage
+### applyDamage
 Fires after damage has been dealt to the target.
 
 Arguments:
@@ -55,7 +55,7 @@ Arguments:
   - `type`: the rolled type of injury that will be created.
   - `duration`: the rolled duration for how long the injury will last.
 
-### postApplyInjury
+### applyInjury
 Fires after an injury has been created from a chat message.
 
 Arguments:
@@ -71,7 +71,7 @@ Arguments:
 - `source`: the document that triggered the damage roll.
 - `options`: the options used to modify and construct the roll.
 
-### postDamageRoll
+### damageRoll
 Fires after a damage roll is evaluated.
 
 Arguments:
@@ -86,7 +86,7 @@ Arguments:
 - `roll`: the `Roll` object.
 - `source`: the `CosmereActor` from which the roll was triggered.
 
-### postInjuryDurationRoll
+### injuryDurationRoll
 Fires after the duration for a new injury has been rolled.
 
 Arguments:
@@ -100,7 +100,7 @@ Arguments:
 - `roll`: the `Roll` object.
 - `source`: the `CosmereActor` from which the roll was triggered.
 
-### postInjuryTypeRoll
+### injuryTypeRoll
 Fires after rolling an injury type from the table.
 
 Arguments:
@@ -119,7 +119,7 @@ Arguments:
 - `actor`: the `CosmereActor` which is going to be affected by the rest.
 - `duration`: the length of rest that the actor is taking, i.e. `"short"` or `"long"`.
 
-### postRest
+### rest
 Fires after completing a short or long rest.
 
 Arguments:
@@ -133,7 +133,7 @@ Arguments:
 - `roll`: the `Roll` object.
 - `source`: the `CosmereActor` which is recovering.
 
-### postShortRestRecoveryRoll
+### shortRestRecoveryRoll
 Fires after rolling the recovery amount during a short rest, but before the recovery message has been created.
 
 Arguments:
@@ -152,7 +152,7 @@ Arguments:
 - `source`: the `CosmereItem` which is being used to attack.
 - `options`: the options used to configure and construct the attack roll.
 
-### postAttackRoll
+### attackRoll
 Fires after an attack roll is evaluated, and before the damage is rolled.
 
 Arguments:
@@ -167,7 +167,7 @@ Arguments:
 - `options`: the configuration options before they're modified by the user.
 - `source`: the `CosmereItem` which is being used to attack.
 
-### postAttackRollConfiguration
+### attackRollConfiguration
 Fires after a user has finished configuring their attack roll, but before the `Roll` object has been created.
 
 Arguments:
@@ -182,7 +182,7 @@ Arguments:
 - `source`: the `CosmereActor` whose skill is being used.
 - `options`: the options used to configure and construct the skill test.
 
-### postSkillRoll
+### skillRoll
 Fires after a (non-attack) skill test is evaluated.
 
 Arguments:
@@ -197,7 +197,7 @@ Arguments:
 - `options`: the configuration options before they're modified by the user.
 - `source`: the `CosmereActor` whose skill is being used.
 
-### postSkillRollConfiguration
+### skillRollConfiguration
 Fires after a user has finished configuring their skill test, but before the `Roll` object has been created.
 
 Arguments:
@@ -212,7 +212,7 @@ Arguments:
 - `source`: the `CosmereItem` which is being used.
 - `options`: the options used to configure and construct the roll.
 
-### postItemRoll
+### itemRoll
 Fires after an item roll is evaluated, if it did not include an attack.
 
 Arguments:
@@ -242,21 +242,21 @@ Arguments:
 - `from`: the base version for the migration process, e.g. `"0.2"`.
 - `to`: the target version for the migration process, e.g. `"0.3"`.
 
-### postMigration
+### migration
 Fires after the data migration process has successfully finished.
 
 Arguments:
 - `from`: the base version for the migration process, e.g. `"0.2"`.
 - `to`: the target version for the migration process, e.g. `"0.3"`.
 
-### preMigrationVersion
+### preMigrateVersion
 Fires before each individual migration runs. These are chained from the base to the target version to ensure full compatibility between versions.
 
 Arguments:
 - `from`: the base version for this migration, e.g. `"0.2"`.
 - `to`: the target version for this migration, e.g. `"0.3"`.
 
-### postMigrationVersion
+### migrateVersion
 Fires after each individual migration in the chain succeeds.
 
 Arguments:
