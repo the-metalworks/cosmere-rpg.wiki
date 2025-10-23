@@ -4,7 +4,9 @@
 
 [Hooks](https://foundryvtt.com/api/classes/client.Hooks.html) are callback functions, which allow modules and macros to listen for various events triggered by the system, and see or manipulate data in the process accordingly. Foundry has a number of [built-in hooks](https://foundryvtt.com/api/modules/hookEvents.html). The Cosmere RPG system also exposes a few hooks, which you can leverage for their needs. This page is a list of all of the hooks that get called by the system, and the kinds of data you can expect with them.
 
-To eliminate any ambiguity, all hooks have the `cosmere.` prefix when they're called in Foundry. But for simplicity in this list, that prefix is omitted. When you want to listen for every time a Cosmere RPG hook fires, use `Hooks.on()`. If you want to listen to only the _next_ time that it fires, use `Hooks.once()`.
+_In the case of this being outdated, you can find the system file where hook ids are defined [here](https://github.com/the-metalworks/cosmere-rpg/blob/main/src/system/constants/hooks.ts)._
+
+To eliminate any ambiguity, all hooks have the `cosmere-rpg.` prefix when they're called in Foundry. But for simplicity in this list, that prefix is omitted. When you want to listen for every time a Cosmere RPG hook fires, use `Hooks.on()`. If you want to listen to only the _next_ time that it fires, use `Hooks.once()`.
 
 E.g. You want the next injury created to be permanent, no matter what was rolled:
 
