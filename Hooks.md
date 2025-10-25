@@ -1,17 +1,17 @@
-## Overview
+# Overview
 
 ⚠️ This page assumes that you have basic JavaScript knowledge. ⚠️ 
 
 [Hooks](https://foundryvtt.com/api/classes/client.Hooks.html) are callback functions, which allow modules and macros to listen for various events triggered by the system, and see or manipulate data in the process accordingly. Foundry has a number of [built-in hooks](https://foundryvtt.com/api/modules/hookEvents.html). The Cosmere RPG system also exposes a few hooks, which you can leverage for their needs. This page is a list of all of the hooks that get called by the system, and the kinds of data you can expect with them.
 
-_In the case of this being outdated, you can find the system file where hook ids are defined [here](https://github.com/the-metalworks/cosmere-rpg/blob/main/src/system/constants/hooks.ts)._
+_In the case of this being outdated, you can find the system file where hook ids are defined [here](https://github.com/the-metalworks/cosmere-rpg/blob/main/src/system/constants/hooks.ts). Additionally, many named types on this page are not expanded; you can search the repository for those types to find their definitions, and the values you can access from them._
 
 To eliminate any ambiguity, all hooks have the `cosmere-rpg.` prefix when they're called in Foundry. But for simplicity in this list, that prefix is omitted. When you want to listen for every time a Cosmere RPG hook fires, use `Hooks.on()`. If you want to listen to only the _next_ time that it fires, use `Hooks.once()`.
 
 E.g. You want the next injury created to be permanent, no matter what was rolled:
 
 ```js
-Hooks.once('cosmere.preApplyInjury', (message, actor, data) => {
+Hooks.once('cosmere-rpg.preApplyInjury', (message, actor, data) => {
     data.type = 'permanent_injury';
 });
 ```
@@ -19,248 +19,315 @@ Hooks.once('cosmere.preApplyInjury', (message, actor, data) => {
 E.g. Whenever damage is applied, you want to determine if an actor's heath would have been reduced beyond 0:
 
 ```js
-Hooks.on('cosmere.postApplyDamage', (actor, damage) => {
+Hooks.on('cosmere-rpg.applyDamage', (actor, damage) => {
     if (damage.calculated > damage.dealt) {
         console.log(`${actor.name} would have taken ${damage.calculated - damage.dealt} extra damage!`);
     }
 });
 ```
 
-## Damage and Injuries
+# Actors
 
-These hooks correspond to the rolling and application of damage values and injury items.
+## Damage
+
+These hooks correspond to the application of damage values to `CosmereActor`s.
 
 ### preApplyDamage
 Fires after the damage total has been calculated (including the target's deflect and damage immunities) but before the damage has been dealt.
 
 Arguments:
-- `actor`: the `CosmereActor` to which the damage will be applied.
-- `damage`
-  - `calculated`: the calculated damage total. Modifying this value will modify the damage that will be dealt to the actor.
+- `actor: CosmereActor` - the actor to which the damage will be applied.
+- `damage: DamageValues`
+  - `calculated: number` - the calculated damage total. Modifying this value will modify the damage that will be dealt to the actor.
 
 ### applyDamage
 Fires after damage has been dealt to the target.
 
 Arguments:
-- `actor`: the `CosmereActor` which took the damage.
-- `damage`
-  - `calculated`: the calculated damage total, including any changes from `preApplyDamage` listeners.
-  - `dealt`: the actual damage dealt, which may be less than `calculated` if the damage would have reduced the `actor`'s health below 0.
+- `actor: CosmereActor` - the actor which took the damage.
+- `damage: DamageValues`
+  - `calculated: number` - the calculated damage total, including any changes from `preApplyDamage` listeners.
+  - `dealt: number` - the actual damage dealt, which may be less than `calculated` if the damage would have reduced the `actor`'s health below 0.
+
+## Injuries
+
+These hooks fire in the process of applying an injury to a `CosmereActor`.
 
 ### preApplyInjury
 Fires before an injury item is going to be created from a chat message.
 
 Arguments:
-- `message`: the `ChatMessage` which triggered the event.
-- `actor`: the `CosmereActor`, if any, which is going to receive the injury. Can be `null`.
+- `message: ChatMessage` - the message which triggered the event.
+- `actor: CosmereActor | null` - the actor, if any, which is going to receive the injury.
 - `data`
-  - `type`: the rolled type of injury that will be created.
-  - `duration`: the rolled duration for how long the injury will last.
+  - `type: InjuryType` - the rolled type of injury that will be created.
+  - `duration: number` - the rolled duration for how long the injury will last.
 
 ### applyInjury
 Fires after an injury has been created from a chat message.
 
 Arguments:
-- `message`: the `ChatMessage` which triggered the event.
-- `actor`: the `CosmereActor`, if any, which received the injury. Can be `null`.
-- `injury`: the `InjuryItem` which was created.
+- `message: ChatMessage` - the message which triggered the event.
+- `actor: CosmereActor | null` - the actor, if any, which received the injury.
+- `injury: InjuryItem` - the created item.
 
-### preDamageRoll
-Fires before a damage roll is evaluated.
+## Resting
 
-Arguments:
-- `roll`: the relevant `Roll` object.
-- `source`: the document that triggered the damage roll.
-- `options`: the options used to modify and construct the roll.
-
-### damageRoll
-Fires after a damage roll is evaluated.
-
-Arguments:
-- `roll`: the evaluated `Roll` object.
-- `source`: the document that triggered the damage roll.
-- `options`: the options used to modify and construct the roll.
-
-### preInjuryDurationRoll
-Fires before rolling the duration for a new injury.
-
-Arguments:
-- `roll`: the `Roll` object.
-- `source`: the `CosmereActor` from which the roll was triggered.
-
-### injuryDurationRoll
-Fires after the duration for a new injury has been rolled.
-
-Arguments:
-- `roll`: the evaluated `Roll` object.
-- `source`: the `CosmereActor` from which the roll was triggered.
-
-### preInjuryTypeRoll
-Fires before rolling from the injury type table.
-
-Arguments:
-- `roll`: the `Roll` object.
-- `source`: the `CosmereActor` from which the roll was triggered.
-
-### injuryTypeRoll
-Fires after rolling an injury type from the table.
-
-Arguments:
-- `roll`: the evaluated `Roll` object.
-- `tableResult`: the result drawn from the table.
-- `source`: the `CosmereActor` from which the roll was triggered.
-
-## Rests
-
-These hooks may fire when an actor undergoes a long or short rest.
+These hooks may fire when a `CosmereActor` undergoes a short or long rest.
 
 ### preRest
 Fires after confirming a short or long rest.
 
 Arguments:
-- `actor`: the `CosmereActor` which is going to be affected by the rest.
-- `duration`: the length of rest that the actor is taking, i.e. `"short"` or `"long"`.
+- `actor: CosmereActor` - the actor which is going to be affected by the rest.
+- `duration: RestType` - the length of rest that the actor is taking, i.e. `"short"` or `"long"`.
 
 ### rest
 Fires after completing a short or long rest.
 
 Arguments:
-- `actor`: the `CosmereActor` which rested.
-- `duration`: the length of the completed rest, i.e. `"short"` or `"long"`.
+- `actor: CosmereActor` - the actor which rested.
+- `duration: RestType` - the length of the completed rest, i.e. `"short"` or `"long"`.
 
-### preShortRestRecoveryRoll
-Fires before rolling recovered health during a short rest.
+# Item Hooks
 
-Arguments:
-- `roll`: the `Roll` object.
-- `source`: the `CosmereActor` which is recovering.
+These hooks correspond to the use and activation of `CosmereItems`.
 
-### shortRestRecoveryRoll
-Fires after rolling the recovery amount during a short rest, but before the recovery message has been created.
+## Using an Item
 
-Arguments:
-- `roll`: the evaluated `Roll` object.
-- `source`: the `CosmereActor` which is recovering.
+Whenever an item is used, regardless of whether it has a roll attached or not, these hooks activate.
 
-## Other Rolls
+### preUseItem
 
-These hooks correspond to other types of rolls in the system, which don't fit into the earlier categories.
-
-### preAttackRoll
-Fires before an attack roll, i.e. a skill test to determine if an attack hits, is evaluated.
+Fires before using an item. Allows for the modification of on-use consumption.
 
 Arguments:
-- `roll`: the `Roll` object.
-- `source`: the `CosmereItem` which is being used to attack.
-- `options`: the options used to configure and construct the attack roll.
+- `item: CosmereItem` - the item in question.
+- `options: CosmereItem.UseOptions` - the configured options for using the item.
 
-### attackRoll
-Fires after an attack roll is evaluated, and before the damage is rolled.
+### useItem
 
-Arguments:
-- `roll`: the evaluated `Roll` object.
-- `source`: the `CosmereItem` which is being used to attack.
-- `options`: the options used to configure and construct the attack roll.
-
-### preAttackRollConfiguration
-Fires before an attack roll is configured.
+Fires after an item has been used and its side effects are resolved.
 
 Arguments:
-- `options`: the configuration options before they're modified by the user.
-- `source`: the `CosmereItem` which is being used to attack.
+- `item: CosmereItem` - the item in question.
+- `options: CosmereItem.UseOptions` - the configured options for using the item.
 
-### attackRollConfiguration
-Fires after a user has finished configuring their attack roll, but before the `Roll` object has been created.
+## Item Modes
 
-Arguments:
-- `options`: the configuration options after user modification.
-- `source`: the `CosmereItem` which is being used to attack.
+Some items apply modality to actors, which can be activated or deactivated. These hooks fire when those modes are changed.
 
-### preSkillRoll
-Fires before a (non-attack) skill test is evaluated.
+### preModeActivateItem
+
+Fires during the `preUpdateActor` cycle, after determining which modality item applies for the actor's new mode. Note that whether this hook is called at all is predicated on the existence of the item.
 
 Arguments:
-- `roll`: the `Roll` object.
-- `source`: the `CosmereActor` whose skill is being used.
-- `options`: the options used to configure and construct the skill test.
+- `item: CosmereItem` - the item whose mode is being activated.
 
-### skillRoll
-Fires after a (non-attack) skill test is evaluated.
+### modeActivateItem
 
-Arguments:
-- `roll`: the evaluated `Roll` object.
-- `source`: the `CosmereActor` whose skill was used.
-- `options`: the options used to configure and construct the skill test.
-
-### preSkillRollConfiguration
-Fires before a (non-attack) skill test is configured.
+Fires during the `updateActor` cycle, after an item's mode has been activated.
 
 Arguments:
-- `options`: the configuration options before they're modified by the user.
-- `source`: the `CosmereActor` whose skill is being used.
+- `item: CosmereItem` - the item whose mode was activated.
 
-### skillRollConfiguration
-Fires after a user has finished configuring their skill test, but before the `Roll` object has been created.
+### preModeDeactivateItem
 
-Arguments:
-- `options`: the configuration options after user modification.
-- `source`: the `CosmereActor` whose skill is being used.
-
-### preItemRoll
-Fires before an item is rolled, if it does not include an attack.
+Fires during the `preUpdateActor` cycle, after determining which modality item applies for the actor's old (current) mode. Note that whether this hook is called at all is predicated on the existence of the item.
 
 Arguments:
-- `roll`: the `Roll` object.
-- `source`: the `CosmereItem` which is being used.
-- `options`: the options used to configure and construct the roll.
+- `item: CosmereItem` - the item whose mode is being deactivated.
 
-### itemRoll
-Fires after an item roll is evaluated, if it did not include an attack.
+### modeDeactivateItem
 
-Arguments:
-- `roll`: the evaluated `Roll` object.
-- `source`: the `CosmereItem` which is being used.
-- `options`: the options used to configure and construct the roll.
-
-## User Interface
-
-This section is for hooks corresponding to user interface events.
-
-### chatMessageInteracted
-Fires when a chat message button is clicked by a user.
+Fires during the `updateActor` cycle, after an item's mode has been deactivated.
 
 Arguments:
-- `message`: the relevant `ChatMessage`.
-- `event`: the triggering HTML event.
+- `item: CosmereItem` - the item whose mode was deactivated.
 
-## Data Migration
+## Goal Progression
 
-These hooks track the lifecycle of the version migration process, allowing modules to update their data at the same time as the system performs its own upgrades.
+These hooks correspond to the progression and completion of goals.
+
+### preProgressGoal
+
+Triggered when a goal is going to be progressed towards completion.
+
+Arguments:
+- `item: CosmereItem` - the goal in question.
+- `newProgress: number` - the actual progress that is going to be set.
+
+### progressGoal
+
+Triggered when a goal has progressed towards completion.
+
+Arguments:
+- `item: CosmereItem` - the goal in question.
+
+### preUpdateProgressGoal
+
+Triggered before a goal's progress is updated. Unlike `preProgressGoal`, this fires even on _backwards_ progression updates, i.e. losing progress.
+
+Arguments:
+- `item: CosmereItem` - the goal in question.
+- `newProgress: number` - the actual progress that is going to be set.
+
+### updateProgressGoal
+
+Triggered when a goal's progress has been updated. Unlike `progressGoal`, this fires even on _backwards_ progression updates, i.e. losing progress.
+
+Arguments:
+- `item: CosmereItem` - the goal in question.
+
+### preCompleteGoal
+
+Triggered before a goal's progress is filled, and the goal is completed.
+
+Arguments:
+- `item: CosmereItem` - the goal to be completed.
+
+### completeGoal
+
+Triggered when a goal's progress has been filled, and the goal has been completed.
+
+Arguments:
+- `item: CosmereItem` - the completed goal.
+
+# User Interface
+
+These hooks correspond to user interface events.
+
+## Chat Messages
+
+Hooks pertaining specifically to chat message events can be found here.
+
+### chatMessageInteract
+Fires when a user interacts with a chat message.
+
+Arguments:
+- `message: ChatMessage` - the relevant message.
+- `event: JQuery.Event` - the triggering event.
+
+# Rolls
+
+Hooks which are executed during the process of configuring and resolving various rolls.
+
+Note that all of these hooks are context dependent! Besides their identifiers including the context, the config object being passed to them differs as well.
+
+The general structure of roll hook identifiers is `pre<Context>Roll` and `<context>Roll` for pre-and-post- evaluation, respectively. Some roll types have a separate configuration phase, resulting in additional `pre<Context>RollConfiguration` and `<context>RollConfiguration` hooks.
+
+The following table lists the contexts, along with an example identifier, the type of the options/config being passed, and whether that context introduces those additional configuration hooks. You can extrapolate the full set of roll hooks from here.
+
+| Context              | Example Identifier         | Options/Config Type       | Has Configuration Hooks? |
+| -------------------- | -------------------------- | ------------------------- | ------------------------ |
+| Skill test           | `preSkillRoll`             | `D20RollConfiguration`    | Yes                      |
+| Item use (no attack) | `preItemRoll`              | `D20RollConfiguration`    | Yes                      |
+| Attack               | `preAttackRoll`            | `D20RollConfiguration`    | Yes                      |
+| Damage               | `preDamageRoll`            | `DamageRollConfiguration` | No [a]                   |
+| Injury type          | `preInjuryTypeRoll`        | Special [b][c]            | No                       |
+| Injury duration      | `preInjuryDurationRoll`    | Special [b]               | No                       |
+| Short rest healing   | `preShortRestRecoveryRoll` | Special [b]               | No                       |
+
+[a] There are no damage configuration hooks, but configuration can still occur within the relevant workflow, e.g. `preAttackRollConfiguration`.
+
+[b] These contexts have special behavior with the `options` argument. On the `pre<Context>Roll` hook, they don't pass any options (i.e. `undefined`). On the `<context>Roll` hook, they pass an empty object (i.e. `{}`).
+
+[c] `injuryTypeRoll` makes use of the `tableResult` argument.
+
+### preRoll, e.g. preSkillRoll
+
+Fires when a roll is first constructed.
+
+Arguments:
+- `roll: Roll` - the roll object.
+- `source: CosmereDocument` - the Document from which the roll originates.
+- `options?: <Context Dependent>` - the roll options object.
+
+### roll, e.g. skillRoll
+
+Fires after a given roll is evaluated.
+
+Arguments:
+- `roll: Roll` - the roll object.
+- `tableResult?: TableResult` - the result when drawing from a table (used for `injuryTypeRoll`).
+- `source: CosmereDocument` - the Document from which the roll originates.
+- `options?: <Context Dependent>` - the roll options object.
+
+### preRollConfiguration, e.g. preSkillRollConfiguration
+
+Fires before applying roll configuration to a newly constructed roll, if not set to fast-forward.
+
+Arguments:
+- `config: <Context Dependent>` - the roll configuration options.
+- `source: CosmereDocument` - the Document from which the roll originates.
+
+### rollConfiguration, e.g. skillRollConfiguration
+
+Fires after applying roll configuration.
+
+Arguments:
+- `config: <Context Dependent>` - the roll configuration options.
+- `source: CosmereDocument` - the Document from which the roll originates.
+
+# Data Migration
+
+Hooks related to the data migration process for documents.
 
 ### preMigration
 Fires before the data migration process begins.
 
 Arguments:
-- `from`: the base version for the migration process, e.g. `"0.2"`.
-- `to`: the target version for the migration process, e.g. `"0.3"`.
+- `from: string` - the base version for the migration process, e.g. `"0.3"`.
+- `to: string` - the target version for the migration process, e.g. `"2.0"`.
 
 ### migration
 Fires after the data migration process has successfully finished.
 
 Arguments:
-- `from`: the base version for the migration process, e.g. `"0.2"`.
-- `to`: the target version for the migration process, e.g. `"0.3"`.
+- `from: string` - the base version for the migration process, e.g. `"0.3"`.
+- `to: string` - the target version for the migration process, e.g. `"2.0"`.
 
 ### preMigrateVersion
 Fires before each individual migration runs. These are chained from the base to the target version to ensure full compatibility between versions.
 
 Arguments:
-- `from`: the base version for this migration, e.g. `"0.2"`.
-- `to`: the target version for this migration, e.g. `"0.3"`.
+- `from: string` - the base version for this migration, e.g. `"1.0"`.
+- `to: string` - the target version for this migration, e.g. `"2.0"`.
 
 ### migrateVersion
 Fires after each individual migration in the chain succeeds.
 
 Arguments:
-- `from`: the base version for this migration, e.g. `"0.2"`.
-- `to`: the target version for this migration, e.g. `"0.3"`.
+- `from: string` - the base version for this migration, e.g. `"1.0"`.
+- `to: string` - the target version for this migration, e.g. `"2.0"`.
+
+# Enrichers
+
+These hooks trigger when enrichers are activated.
+
+**Note:** the `data` argument is **stringified JSON**; that is, a handler of a given enricher hook should expect to receive a string and parse it into a proper object in order to properly process it. The type notes provided in the following hooks show the expected structure of the `data` argument when properly parsed.
+
+### triggerTestEnricher
+
+Fires when a (skill) test enricher is activated.
+
+Arguments:
+- `actorId: string` - the UUID of the actor from which the enricher was activated.
+- `source: string` - the UUID of the actor or item directly containing the enricher.
+- `data: string` - **See note about typing!**
+  - `skill: string` - the skill associated with the test
+  - `attribute: string` - the attribute associated with the test
+  - `dc: string` - the Difficulty Class of the test
+  - `target: TargetDescriptor` - the targeted token, if there is one
+
+### triggerDamageEnricher
+
+Fires when a damage/healing roll enricher is activated.
+
+Arguments:
+- `actorId: string` - the UUID of the actor from which the enricher was activated
+- `source: string` - the UUID of the actor or item directly containing the enricher
+- `data: string` - **See note about typing!**
+  - `formula: number | string` - if a `number`, this is the set value or raw calculated average. If a `string`, this is the actual formula used for calculating the damage.
+  - `healing: boolean` - whether the roll is healing (`true`) or damage (`false`).
+  - `damageType: string` - the damage type of the roll (or `"heal"` in the case of healing).
