@@ -223,16 +223,14 @@ The following table lists the contexts, along with an example identifier, the ty
 | Skill test           | `preSkillRoll`             | `D20RollConfiguration`    | Yes                      |
 | Item use (no attack) | `preItemRoll`              | `D20RollConfiguration`    | Yes                      |
 | Attack               | `preAttackRoll`            | `D20RollConfiguration`    | Yes                      |
-| Damage               | `preDamageRoll`            | `DamageRollConfiguration` | No [a]                   |
-| Injury type          | `preInjuryTypeRoll`        | Special [b][c]            | No                       |
-| Injury duration      | `preInjuryDurationRoll`    | Special [b]               | No                       |
-| Short rest healing   | `preShortRestRecoveryRoll` | Special [b]               | No                       |
+| Damage               | `preDamageRoll`            | `DamageRollConfiguration` | No                       |
+| Injury type          | `preInjuryTypeRoll`        | Special [a][b]            | No                       |
+| Injury duration      | `preInjuryDurationRoll`    | Special [a]               | No                       |
+| Short rest healing   | `preShortRestRecoveryRoll` | Special [a]               | No                       |
 
-[a] There are no damage configuration hooks, but configuration can still occur within the relevant workflow, e.g. `preAttackRollConfiguration`.
+[a] These contexts have special behavior with the `options` argument. On the `pre<Context>Roll` hook, they don't pass any options (i.e. `undefined`). On the `<context>Roll` hook, they pass an empty object (i.e. `{}`).
 
-[b] These contexts have special behavior with the `options` argument. On the `pre<Context>Roll` hook, they don't pass any options (i.e. `undefined`). On the `<context>Roll` hook, they pass an empty object (i.e. `{}`).
-
-[c] `injuryTypeRoll` makes use of the `tableResult` argument.
+[b] `injuryTypeRoll` makes use of the `tableResult` argument.
 
 ### preRoll, e.g. preSkillRoll
 
